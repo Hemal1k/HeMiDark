@@ -206,7 +206,7 @@ sealed class SkinBuild : IDisposable
 
     /// <summary>"Subtle" button (Windows 11 command bar): an icon, a soft fill under the mouse.</summary>
     Imgs IconBtn(string id, char glyph, int w, int h, Color bg, Color? iconColor = null, bool active = false,
-        char? refGlyph = null, float? iconPx = null)
+        char? refGlyph = null, float? iconPx = null, float rotate = 0)
     {
         var ids = new string[3];
         for (int s = 0; s < 3; s++)
@@ -224,11 +224,33 @@ sealed class SkinBuild : IDisposable
                 if (fill != bg) FillRR(g, fill, new RectangleF(0, 0, w, h), Px(4));
                 Color ic = iconColor ?? TextPri;
                 if (s == 2) ic = Mix(fill, ic, 0.75);
-                Icon(g, glyph, w / 2f, h / 2f, iconPx ?? IconPx, ic, refGlyph);
+                Icon(g, glyph, w / 2f, h / 2f, iconPx ?? IconPx, ic, refGlyph, rotate: rotate);
             }
             ids[s] = Bmp($"{id}_{"uod"[s]}", b);
         }
         return new Imgs(ids[0], ids[1], ids[2]);
+    }
+
+    /// <summary>A button with nothing to do now (its menu would be empty): the icon dimmed, no highlight.</summary>
+    string DimIcon(string id, char glyph, int w, int h, Color bg)
+    {
+        var b = New(w, h);
+        using (var g = G(b))
+        {
+            g.Clear(bg);
+            Icon(g, glyph, w / 2f, h / 2f, IconPx, Mix(bg, TextPri, 0.36));
+        }
+        return Bmp(id, b);
+    }
+
+    /// <summary>
+    /// A button opening a menu of VLC that is empty while nothing plays (VLC then shows nothing at all, so the button
+    /// seemed dead): dimmed then. <paramref name="has"/> is the variable of skins2 that tells it has something.
+    /// </summary>
+    void MenuBtn(string id, char glyph, int bw, Color bg, int x, int y, string action, string has, string lt, string rb)
+    {
+        Btn(IconBtn(id, glyph, bw, bw, bg), x, y, action, lt, rb, visible: has);
+        Img(DimIcon($"{id}_dim", glyph, bw, bw, bg), x, y, bw, bw, lt, rb, visible: $"not {has}");
     }
 
     /// <summary>Round accent button (play / pause).</summary>
@@ -531,9 +553,10 @@ sealed class SkinBuild : IDisposable
         int x = W - mx - bw;
         Btn(IconBtn("m_fs", '', bw, bw, Bg), x, by, "vlc.fullscreen()", RT, RT);
         x -= bw + gap;
-        Btn(IconBtn("m_video", '', bw, bw, Bg), x, by, "dialogs.videoPopup()", RT, RT);
+        MenuBtn("m_video", '', bw, Bg, x, by, "dialogs.videoPopup()", "vlc.hasVout", RT, RT);
         x -= bw + gap;
-        Chk("eqwin.isVisible", IconBtn("m_eq0", '', bw, bw, Bg), IconBtn("m_eq1", '', bw, bw, Bg, Acc, true),
+        Chk("eqwin.isVisible", IconBtn("m_eq0", '', bw, bw, Bg, rotate: 90),
+            IconBtn("m_eq1", '', bw, bw, Bg, Acc, true, rotate: 90),
             "eqwin.show()", "eqwin.hide()", x, by, RT, RT);
         x -= bw + gap;
         Chk("plwin.isVisible", IconBtn("m_pl0", '', bw, bw, Bg), IconBtn("m_pl1", '', bw, bw, Bg, Acc, true),
@@ -542,7 +565,7 @@ sealed class SkinBuild : IDisposable
         // VLC 3 has no menu of its own for subtitles – the button opens the main menu (Subtitle › Sub Track)
         Btn(IconBtn("m_sub", '', bw, bw, Bg), x, by, "dialogs.popup()", RT, RT);
         x -= bw + gap;
-        Btn(IconBtn("m_audio", '', bw, bw, Bg), x, by, "dialogs.audioPopup()", RT, RT);
+        MenuBtn("m_audio", '', bw, Bg, x, by, "dialogs.audioPopup()", "vlc.hasAudio", RT, RT);
         Close("Panel");
 
         Close("Layout");

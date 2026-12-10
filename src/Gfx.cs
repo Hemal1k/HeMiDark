@@ -115,12 +115,15 @@ static class Gfx
     /// Draws an icon centred on (cx, cy), moved by <paramref name="ox"/> (optical correction). With
     /// <paramref name="refGlyph"/> it is centred by that glyph instead, so pairs of icons (e.g. volume / muted) do not jump.
     /// </summary>
-    public static void Icon(Graphics g, char ch, float cx, float cy, float sizePx, Color c, char? refGlyph = null, float ox = 0)
+    public static void Icon(Graphics g, char ch, float cx, float cy, float sizePx, Color c, char? refGlyph = null, float ox = 0,
+        float rotate = 0)
     {
         using var p = GlyphPath(ch, sizePx);
         var (ix, iy) = InkCenter(refGlyph ?? ch, sizePx);
         using var m = new Matrix();
         m.Translate(cx + ox - ix, cy - iy);
+        // turned around its centre (the sliders of the equalizer stand upright, as on a mixing desk)
+        if (rotate != 0) m.RotateAt(rotate, new PointF(cx + ox, cy), MatrixOrder.Append);
         p.Transform(m);
         using var b = new SolidBrush(c);
         g.FillPath(b, p);
