@@ -26,14 +26,15 @@ What a VLC skin cannot do (limits of VLC's skin engine, not of HeMi Dark): snap 
 ## What is inside
 
 - **Main window**: title bar with the VLC menu, the file name, always on top, minimize / maximize / close; “Open file” and drag
-  and drop when nothing plays; seek bar, times, volume, stop / previous / play-pause / next / repeat, audio track, subtitles,
-  video settings, playlist, equalizer, full screen.
+  and drop when nothing plays; seek bar, times, volume, stop / previous / play-pause / next / repeat, a sound menu (equalizer, playlist,
+  audio device), a tracks menu (audio track, subtitles), video settings, full screen.
 - **Playlist**, **equalizer** (on / off, preamp, 10 bands) and the **full-screen controller** in the same style.
 - **9 colors** (blue, teal, green, yellow, orange, red, pink, purple, graphite) × **6 scales** (100, 125, 140, 150, 175,
   200%) = 54 skins. VLC skins do not scale with Windows, so every scale is its own skin; 100% fits Full HD.
 
-Subtitles: VLC 3 has no menu of its own for them in skins; the subtitles button opens the main menu (Subtitle → Sub Track),
-the key V cycles them, B the audio tracks.
+Tracks: a VLC 3 skin cannot list the tracks itself, so the subtitles button opens a small menu that leads to them – *Audio
+track…* (the audio menu of VLC) and *Subtitles…* (the main menu, Subtitle → Sub Track). The key V cycles the subtitles, B the
+audio tracks.
 
 ## Building
 

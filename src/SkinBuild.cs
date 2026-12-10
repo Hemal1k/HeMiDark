@@ -417,6 +417,7 @@ sealed class SkinBuild : IDisposable
         Font("f_hint", 13);
 
         ind = 1;
+        BuildMenus();
         BuildMain();
         BuildPlaylist();
         BuildEqualizer();
@@ -443,6 +444,29 @@ sealed class SkinBuild : IDisposable
         p.WaitForExit();
         if (p.ExitCode != 0) throw new InvalidOperationException("tar failed: " + err);
         return vltPath;
+    }
+
+    // ------------------------------------------------------------------ menus
+
+    /// <summary>
+    /// Own menus of the skin (skins2 Popup, shown at the mouse): the menus of VLC cannot be changed and VLC 3 has none
+    /// with only the tracks, so the buttons open these, and they lead to the menus of VLC where the tracks are. Declared
+    /// before the windows whose buttons show them.
+    /// </summary>
+    void BuildMenus()
+    {
+        // the note: what is about the sound (the equalizer and the playlist had buttons of their own before)
+        Open("PopupMenu", ("id", "audiomenu"));
+        El("MenuItem", ("label", "Equalizer"), ("action", "eqwin.show()"));
+        El("MenuItem", ("label", "Playlist"), ("action", "plwin.show()"));
+        El("MenuSeparator");
+        El("MenuItem", ("label", "Audio device and track..."), ("action", "dialogs.audioPopup()"));
+        Close("PopupMenu");
+        // the subtitles: the audio track (first in the audio menu of VLC) and the subtitles (in its main menu)
+        Open("PopupMenu", ("id", "tracksmenu"));
+        El("MenuItem", ("label", "Audio track..."), ("action", "dialogs.audioPopup()"));
+        El("MenuItem", ("label", "Subtitles..."), ("action", "dialogs.popup()"));
+        Close("PopupMenu");
     }
 
     // ------------------------------------------------------------------ main window
@@ -554,18 +578,11 @@ sealed class SkinBuild : IDisposable
         Btn(IconBtn("m_fs", '', bw, bw, Bg), x, by, "vlc.fullscreen()", RT, RT);
         x -= bw + gap;
         MenuBtn("m_video", '', bw, Bg, x, by, "dialogs.videoPopup()", "vlc.hasVout", RT, RT);
-        x -= bw + gap;
-        Chk("eqwin.isVisible", IconBtn("m_eq0", '', bw, bw, Bg, rotate: 90),
-            IconBtn("m_eq1", '', bw, bw, Bg, Acc, true, rotate: 90),
-            "eqwin.show()", "eqwin.hide()", x, by, RT, RT);
-        x -= bw + gap;
-        Chk("plwin.isVisible", IconBtn("m_pl0", '', bw, bw, Bg), IconBtn("m_pl1", '', bw, bw, Bg, Acc, true),
-            "plwin.show()", "plwin.hide()", x, by, RT, RT);
         x -= bw + gap + Px(8);
-        // VLC 3 has no menu of its own for subtitles – the button opens the main menu (Subtitle › Sub Track)
-        Btn(IconBtn("m_sub", '', bw, bw, Bg), x, by, "dialogs.popup()", RT, RT);
+        // own menus (BuildMenus): the tracks, and the sound with the equalizer and the playlist
+        Btn(IconBtn("m_sub", '', bw, bw, Bg), x, by, "tracksmenu.show()", RT, RT);
         x -= bw + gap;
-        MenuBtn("m_audio", '', bw, Bg, x, by, "dialogs.audioPopup()", "vlc.hasAudio", RT, RT);
+        Btn(IconBtn("m_audio", '', bw, bw, Bg), x, by, "audiomenu.show()", RT, RT);
         Close("Panel");
 
         Close("Layout");
@@ -793,7 +810,7 @@ sealed class SkinBuild : IDisposable
         x -= bw + gap;
         Btn(IconBtn("f_video", '', bw, bw, FscBg), x, by, "dialogs.videoPopup()");
         x -= bw + gap + Px(8);
-        Btn(IconBtn("f_sub", '', bw, bw, FscBg), x, by, "dialogs.popup()");
+        Btn(IconBtn("f_sub", '', bw, bw, FscBg), x, by, "tracksmenu.show()");
         x -= bw + gap;
         Btn(IconBtn("f_audio", '', bw, bw, FscBg), x, by, "dialogs.audioPopup()");
 
