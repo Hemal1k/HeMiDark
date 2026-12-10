@@ -31,8 +31,8 @@ What a VLC skin cannot do (limits of VLC's skin engine, not of HeMi Dark): snap 
 - **9 colors** (blue, teal, green, yellow, orange, red, pink, purple, graphite) × **6 scales** (100, 125, 140, 150, 175,
   200%) = 54 skins. VLC skins do not scale with Windows, so every scale is its own skin; 100% fits Full HD.
 
-Tracks: a VLC 3 skin cannot list the tracks itself, so the subtitles button opens the menu of VLC – Audio → Audio Track and
-Subtitle → Sub Track (they show while something plays). The key V cycles the subtitles, B the audio tracks.
+Tracks (the two buttons after the volume): the note opens the audio menu of VLC with the Audio Track, the subtitles button
+its main menu with Subtitle → Sub Track – a VLC 3 skin cannot list the tracks itself. The key V cycles the subtitles, B the audio tracks.
 
 ## Building
 

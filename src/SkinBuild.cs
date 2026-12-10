@@ -231,6 +231,28 @@ sealed class SkinBuild : IDisposable
         return new Imgs(ids[0], ids[1], ids[2]);
     }
 
+    /// <summary>A button with nothing to do now (its menu would be empty): the icon dimmed, no highlight.</summary>
+    string DimIcon(string id, char glyph, int w, int h, Color bg)
+    {
+        var b = New(w, h);
+        using (var g = G(b))
+        {
+            g.Clear(bg);
+            Icon(g, glyph, w / 2f, h / 2f, IconPx, Mix(bg, TextPri, 0.36));
+        }
+        return Bmp(id, b);
+    }
+
+    /// <summary>
+    /// A button opening a menu of VLC that is empty while nothing plays (VLC then shows nothing at all, so the button
+    /// seemed dead): dimmed then. <paramref name="has"/> is the variable of skins2 that tells it has something.
+    /// </summary>
+    void MenuBtn(string id, char glyph, int bw, Color bg, int x, int y, string action, string has, string lt, string rb)
+    {
+        Btn(IconBtn(id, glyph, bw, bw, bg), x, y, action, lt, rb, visible: has);
+        Img(DimIcon($"{id}_dim", glyph, bw, bw, bg), x, y, bw, bw, lt, rb, visible: $"not {has}");
+    }
+
     /// <summary>Round accent button (play / pause).</summary>
     Imgs AccentBtn(string id, char glyph, int d, Color bg, float opticalDx = 0)
     {
@@ -523,6 +545,12 @@ sealed class SkinBuild : IDisposable
             IconBtn("m_vol", '', bw, bw, Bg),
             IconBtn("m_mute", '', bw, bw, Bg, refGlyph: ''),
             "vlc.mute()", "vlc.mute()", mx, by);
+        // the tracks, left after the volume (the user, 2026-12-10): the note opens the audio menu of VLC (Audio Track
+        // first), the subtitles button its main menu (Subtitle › Sub Track) – a VLC 3 skin can open no menu of the
+        // subtitles alone and cannot list the tracks itself
+        int tx = vrs + vL + 2 * r + Px(12);
+        MenuBtn("m_audio", '', bw, Bg, tx, by, "dialogs.audioPopup()", "vlc.hasAudio", "lefttop", "lefttop");
+        Btn(IconBtn("m_sub", '', bw, bw, Bg), tx + bw + gap, by, "dialogs.popup()");
 
         // row 2 middle: playback
         TransportGroup("m", Bg, W, c2, kx: true);
@@ -530,10 +558,6 @@ sealed class SkinBuild : IDisposable
         // row 2 right
         int x = W - mx - bw;
         Btn(IconBtn("m_fs", '', bw, bw, Bg), x, by, "vlc.fullscreen()", RT, RT);
-        x -= bw + gap + Px(8);
-        // the audio track and the subtitles: the main menu of VLC (Audio › Audio Track, Subtitle › Sub Track). A skin
-        // cannot list the tracks, and a menu of VLC opened from an own skin menu (PopupMenu) often did not come up.
-        Btn(IconBtn("m_sub", '', bw, bw, Bg), x, by, "dialogs.popup()", RT, RT);
         Close("Panel");
 
         Close("Layout");
@@ -753,13 +777,14 @@ sealed class SkinBuild : IDisposable
             IconBtn("f_vol", '', bw, bw, FscBg),
             IconBtn("f_mute", '', bw, bw, FscBg, refGlyph: ''),
             "vlc.mute()", "vlc.mute()", mx, by);
+        int tx = vrs + vL + 2 * r + Px(12);
+        Btn(IconBtn("f_audio", '', bw, bw, FscBg), tx, by, "dialogs.audioPopup()");
+        Btn(IconBtn("f_sub", '', bw, bw, FscBg), tx + bw + gap, by, "dialogs.popup()");
 
         TransportGroup("f", FscBg, W, c2, kx: false);
 
         int x = W - mx - bw;
         Btn(IconBtn("f_exitfs", '', bw, bw, FscBg), x, by, "vlc.fullscreen()");
-        x -= bw + gap + Px(8);
-        Btn(IconBtn("f_sub", '', bw, bw, FscBg), x, by, "dialogs.popup()");
 
         Close("Layout");
         Close("Window");
