@@ -231,28 +231,6 @@ sealed class SkinBuild : IDisposable
         return new Imgs(ids[0], ids[1], ids[2]);
     }
 
-    /// <summary>A button with nothing to do now (its menu would be empty): the icon dimmed, no highlight.</summary>
-    string DimIcon(string id, char glyph, int w, int h, Color bg)
-    {
-        var b = New(w, h);
-        using (var g = G(b))
-        {
-            g.Clear(bg);
-            Icon(g, glyph, w / 2f, h / 2f, IconPx, Mix(bg, TextPri, 0.36));
-        }
-        return Bmp(id, b);
-    }
-
-    /// <summary>
-    /// A button opening a menu of VLC that is empty while nothing plays (VLC then shows nothing at all, so the button
-    /// seemed dead): dimmed then. <paramref name="has"/> is the variable of skins2 that tells it has something.
-    /// </summary>
-    void MenuBtn(string id, char glyph, int bw, Color bg, int x, int y, string action, string has, string lt, string rb)
-    {
-        Btn(IconBtn(id, glyph, bw, bw, bg), x, y, action, lt, rb, visible: has);
-        Img(DimIcon($"{id}_dim", glyph, bw, bw, bg), x, y, bw, bw, lt, rb, visible: $"not {has}");
-    }
-
     /// <summary>Round accent button (play / pause).</summary>
     Imgs AccentBtn(string id, char glyph, int d, Color bg, float opticalDx = 0)
     {
@@ -417,7 +395,6 @@ sealed class SkinBuild : IDisposable
         Font("f_hint", 13);
 
         ind = 1;
-        BuildMenus();
         BuildMain();
         BuildPlaylist();
         BuildEqualizer();
@@ -444,29 +421,6 @@ sealed class SkinBuild : IDisposable
         p.WaitForExit();
         if (p.ExitCode != 0) throw new InvalidOperationException("tar failed: " + err);
         return vltPath;
-    }
-
-    // ------------------------------------------------------------------ menus
-
-    /// <summary>
-    /// Own menus of the skin (skins2 Popup, shown at the mouse): the menus of VLC cannot be changed and VLC 3 has none
-    /// with only the tracks, so the buttons open these, and they lead to the menus of VLC where the tracks are. Declared
-    /// before the windows whose buttons show them.
-    /// </summary>
-    void BuildMenus()
-    {
-        // the note: what is about the sound (the equalizer and the playlist had buttons of their own before)
-        Open("PopupMenu", ("id", "audiomenu"));
-        El("MenuItem", ("label", "Equalizer"), ("action", "eqwin.show()"));
-        El("MenuItem", ("label", "Playlist"), ("action", "plwin.show()"));
-        El("MenuSeparator");
-        El("MenuItem", ("label", "Audio device and track..."), ("action", "dialogs.audioPopup()"));
-        Close("PopupMenu");
-        // the subtitles: the audio track (first in the audio menu of VLC) and the subtitles (in its main menu)
-        Open("PopupMenu", ("id", "tracksmenu"));
-        El("MenuItem", ("label", "Audio track..."), ("action", "dialogs.audioPopup()"));
-        El("MenuItem", ("label", "Subtitles..."), ("action", "dialogs.popup()"));
-        Close("PopupMenu");
     }
 
     // ------------------------------------------------------------------ main window
@@ -576,27 +530,24 @@ sealed class SkinBuild : IDisposable
         // row 2 right
         int x = W - mx - bw;
         Btn(IconBtn("m_fs", '', bw, bw, Bg), x, by, "vlc.fullscreen()", RT, RT);
-        x -= bw + gap;
-        MenuBtn("m_video", '', bw, Bg, x, by, "dialogs.videoPopup()", "vlc.hasVout", RT, RT);
         x -= bw + gap + Px(8);
-        // own menus (BuildMenus): the tracks, and the sound with the equalizer and the playlist
-        Btn(IconBtn("m_sub", '', bw, bw, Bg), x, by, "tracksmenu.show()", RT, RT);
-        x -= bw + gap;
-        Btn(IconBtn("m_audio", '', bw, bw, Bg), x, by, "audiomenu.show()", RT, RT);
+        // the audio track and the subtitles: the main menu of VLC (Audio › Audio Track, Subtitle › Sub Track). A skin
+        // cannot list the tracks, and a menu of VLC opened from an own skin menu (PopupMenu) often did not come up.
+        Btn(IconBtn("m_sub", '', bw, bw, Bg), x, by, "dialogs.popup()", RT, RT);
         Close("Panel");
 
         Close("Layout");
         Close("Window");
     }
 
-    /// <summary>Stop · previous · play/pause · next · repeat, centred.</summary>
+    /// <summary>Previous · play/pause · next · repeat, play/pause in the middle.</summary>
     void TransportGroup(string p, Color bg, int W, int c2, bool kx)
     {
         int bw = Px(40), gap = Px(4), pd = Px(44);
         int cw = 4 * bw + pd + 4 * gap, by = (pd - bw) / 2;
         Open("Panel", ("x", (W - cw) / 2), ("y", c2 - pd / 2), ("width", cw), ("height", pd), ("xkeepratio", kx ? "true" : null));
         int x = 0;
-        Btn(IconBtn($"{p}_stop", '', bw, bw, bg, iconPx: Px(13)), x, by, "vlc.stop()");
+        // no stop button (the user, 2026-12-10): its place stays empty, so play / pause stays in the middle
         x += bw + gap;
         Btn(IconBtn($"{p}_prev", '', bw, bw, bg), x, by, "playlist.previous()");
         x += bw + gap;
@@ -807,12 +758,8 @@ sealed class SkinBuild : IDisposable
 
         int x = W - mx - bw;
         Btn(IconBtn("f_exitfs", '', bw, bw, FscBg), x, by, "vlc.fullscreen()");
-        x -= bw + gap;
-        Btn(IconBtn("f_video", '', bw, bw, FscBg), x, by, "dialogs.videoPopup()");
         x -= bw + gap + Px(8);
-        Btn(IconBtn("f_sub", '', bw, bw, FscBg), x, by, "tracksmenu.show()");
-        x -= bw + gap;
-        Btn(IconBtn("f_audio", '', bw, bw, FscBg), x, by, "dialogs.audioPopup()");
+        Btn(IconBtn("f_sub", '', bw, bw, FscBg), x, by, "dialogs.popup()");
 
         Close("Layout");
         Close("Window");
