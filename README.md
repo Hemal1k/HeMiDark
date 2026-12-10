@@ -5,7 +5,7 @@
 A dark, minimal skin in the style of **Windows 11** for **VLC 3.0.x** – made for watching video. 9 accent colors, sharp at
 every display scale from 100% to 200%.
 
-**[Download](https://github.com/Hemal1k/HeMiDark/releases/latest)** · [Project page](https://hemal1k.github.io/hemidark.html) · [Report a problem](https://github.com/Hemal1k/HeMiDark/issues)
+**[Download](https://github.com/Hemal1k/HeMiDark/releases/latest)** · [Report a problem](https://github.com/Hemal1k/HeMiDark/issues)
 
 ![HeMi Dark in VLC](.github/screenshot.png)
 
