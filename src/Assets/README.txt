@@ -17,7 +17,7 @@ HeMi Dark - a dark, minimal skin in the style of Windows 11 for VLC 3.0.x
 
 To go back to the standard look: open the menu (the button at the top left) > Tools > Preferences > "Use native style".
 
-The two buttons at the right, left of full screen: the note opens the audio menu of VLC (Audio Track), the subtitles button its main
-menu (Subtitle > Sub Track) - a VLC 3 skin cannot list the tracks itself. The key V cycles the subtitles, B the audio tracks.
+The gear left of full screen opens the menu of VLC with Audio, Video and Subtitle (Audio Track, Sub Track,
+Add Subtitle File...) - a VLC 3 skin can open no menu of the tracks alone. The key V cycles the subtitles, B the audio tracks.
 
 The font Selawik inside the skins is under the SIL Open Font License (fonts/Selawik-LICENSE.txt in each .vlt).
