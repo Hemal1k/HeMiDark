@@ -545,12 +545,6 @@ sealed class SkinBuild : IDisposable
             IconBtn("m_vol", '', bw, bw, Bg),
             IconBtn("m_mute", '', bw, bw, Bg, refGlyph: ''),
             "vlc.mute()", "vlc.mute()", mx, by);
-        // the tracks, left after the volume (the user, 2026-12-10): the note opens the audio menu of VLC (Audio Track
-        // first), the subtitles button its main menu (Subtitle › Sub Track) – a VLC 3 skin can open no menu of the
-        // subtitles alone and cannot list the tracks itself
-        int tx = vrs + vL + 2 * r + Px(12);
-        MenuBtn("m_audio", '', bw, Bg, tx, by, "dialogs.audioPopup()", "vlc.hasAudio", "lefttop", "lefttop");
-        Btn(IconBtn("m_sub", '', bw, bw, Bg), tx + bw + gap, by, "dialogs.popup()");
 
         // row 2 middle: playback
         TransportGroup("m", Bg, W, c2, kx: true);
@@ -558,6 +552,13 @@ sealed class SkinBuild : IDisposable
         // row 2 right
         int x = W - mx - bw;
         Btn(IconBtn("m_fs", '', bw, bw, Bg), x, by, "vlc.fullscreen()", RT, RT);
+        // the tracks, left of the full screen: the note opens the audio menu of VLC (Audio Track first), the subtitles
+        // button its main menu (Subtitle › Sub Track) – a VLC 3 skin can open no menu of the subtitles alone and cannot
+        // list the tracks itself
+        x -= bw + gap + Px(8);
+        Btn(IconBtn("m_sub", '', bw, bw, Bg), x, by, "dialogs.popup()", RT, RT);
+        x -= bw + gap;
+        MenuBtn("m_audio", '', bw, Bg, x, by, "dialogs.audioPopup()", "vlc.hasAudio", RT, RT);
         Close("Panel");
 
         Close("Layout");
@@ -777,14 +778,15 @@ sealed class SkinBuild : IDisposable
             IconBtn("f_vol", '', bw, bw, FscBg),
             IconBtn("f_mute", '', bw, bw, FscBg, refGlyph: ''),
             "vlc.mute()", "vlc.mute()", mx, by);
-        int tx = vrs + vL + 2 * r + Px(12);
-        Btn(IconBtn("f_audio", '', bw, bw, FscBg), tx, by, "dialogs.audioPopup()");
-        Btn(IconBtn("f_sub", '', bw, bw, FscBg), tx + bw + gap, by, "dialogs.popup()");
 
         TransportGroup("f", FscBg, W, c2, kx: false);
 
         int x = W - mx - bw;
         Btn(IconBtn("f_exitfs", '', bw, bw, FscBg), x, by, "vlc.fullscreen()");
+        x -= bw + gap + Px(8);
+        Btn(IconBtn("f_sub", '', bw, bw, FscBg), x, by, "dialogs.popup()");
+        x -= bw + gap;
+        Btn(IconBtn("f_audio", '', bw, bw, FscBg), x, by, "dialogs.audioPopup()");
 
         Close("Layout");
         Close("Window");
